@@ -43,17 +43,18 @@ export default class BarChartView extends React.Component<BarChartViewProps> {
       .reduce((previous, current) => Math.max(previous, current), 32);
     const singleBar = dataSet.barGroups.length === 1;
     const bars = dataSet.barGroups.map((barGroup, i) => {
+      const barColor = singleBar ? blue : barColors[i];
       return (
         <Bar
           key={barGroup}
           dataKey={barGroup}
-          stroke={singleBar ? blue : barColors[i]}
-          fill={singleBar ? blue : barColors[i]}
+          stroke={barColor}
+          fill={barColor}
           unit={` ${dataSet.scoreUnit}`}
           isAnimationActive={true}
           animationDuration={540}
         >
-          <LabelList dataKey={`${barGroup}Label`} content={BarLabel} />
+          <LabelList dataKey={`${barGroup}Label`} content={(props) => <BarLabel {...props} barColor={barColor} />} />
           <ErrorBar dataKey={`${barGroup}ErrorBarInterval`} width={4} strokeWidth={2} stroke={lightBlack} />
         </Bar>
       );
