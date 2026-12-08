@@ -17,6 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -25,8 +26,21 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e/package-lock.json
       - run: npm ci
+      - run: npm ci --prefix e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
       - run: npm run release
+      - run: npm run check --prefix e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-test-results
+          path: e2e/test-results
+          if-no-files-found: ignore
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
